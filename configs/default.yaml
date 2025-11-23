@@ -1,0 +1,7 @@
+server:
+  port: 8081
+database:
+  path: "./memory.db"
+embedding:
+  endpoint: "http://localhost:11434/api/embeddings"
+  model: "nomic-embed-text"

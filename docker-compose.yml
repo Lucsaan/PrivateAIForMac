@@ -1,0 +1,38 @@
+version: "3.9"
+
+networks:
+  privateki-net:
+    driver: bridge
+
+services:
+  memory-api:
+    build: .
+    container_name: privateki-memory-api
+    environment:
+      - MEMORY_DB_PATH=/app/data/memory.sqlite
+      - MEMORY_SERVER_PORT=8081
+      - MEMORY_EMBEDDING_ENDPOINT=http://host.docker.internal:11434
+      - MEMORY_EMBEDDING_MODEL=nomic-embed-text
+    volumes:
+      - ./data/memory:/app/data
+    ports:
+      - "8081:8081"
+    networks:
+      - privateki-net
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: privateki-n8n
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=andi
+      - N8N_BASIC_AUTH_PASSWORD=change_me
+      - N8N_ENCRYPTION_KEY=super_geheimes_passwort
+      - DB_TYPE=sqlite
+      - DB_SQLITE_DATABASE=/data/n8n.sqlite
+    volumes:
+      - ./data/n8n:/data
+    ports:
+      - "5678:5678"
+    networks:
+      - privateki-net
